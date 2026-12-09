@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>랜덤 코드 생성기</title>
+<meta name="claude:search" content="화면에 생성 버튼 하나만 있고, 누르면 버튼 위에 영문 대문자와 숫자가 섞인 5자리 랜덤 코드가 나타나는 도구입니다. 코드를 누르면 복사됩니다. 쿠폰 코드, 인증번호, 랜덤 문자열 생성기와 비슷합니다.">
+<style>
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --text:#14202b; --muted:#5d6b78;
+  --line:#d5dce3; --accent:#0f6b5c; --accent-text:#ffffff;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10171d; --surface:#18222a; --text:#e8eef2; --muted:#92a1ad;
+    --line:#2b3944; --accent:#4cc3ad; --accent-text:#08201b; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10171d; --surface:#18222a; --text:#e8eef2; --muted:#92a1ad;
+  --line:#2b3944; --accent:#4cc3ad; --accent-text:#08201b; color-scheme:dark;
+}
+html{height:100%}
+body{
+  margin:0; min-height:100%; background:var(--bg); color:var(--text);
+  font-family:"Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  display:flex; align-items:center; justify-content:center; padding:24px;
+  box-sizing:border-box;
+}
+.wrap{position:relative; width:100%; max-width:340px}
+#gen{
+  width:100%; padding:14px; font-size:1rem; font-weight:700; cursor:pointer;
+  background:var(--accent); color:var(--accent-text); border:0; border-radius:10px;
+  font-family:inherit;
+}
+#gen:focus-visible,#code:focus-visible{outline:3px solid var(--text); outline-offset:2px}
+#code{
+  display:none; position:absolute; left:0; right:0; bottom:100%; margin-bottom:12px;
+  box-sizing:border-box; width:100%; cursor:pointer; text-align:center;
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-weight:700; font-size:1.8rem; letter-spacing:.14em;
+  padding:16px; background:var(--surface); color:var(--text);
+  border:1px solid var(--line); border-radius:10px;
+}
+#code small{display:block; margin-top:4px; font-family:inherit; font-size:.8rem; letter-spacing:0; color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button id="code" type="button"><span id="txt"></span><small id="hint">누르면 복사</small></button>
+  <button id="gen" type="button">생성</button>
+</div>
+<script>
+(function(){
+  var CHARS="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", LEN=5;
+  function makeCode(){
+    var out="", buf=new Uint32Array(LEN);
+    crypto.getRandomValues(buf);
+    for(var i=0;i<LEN;i++) out+=CHARS[buf[i]%CHARS.length];
+    if(!/[A-Z]/.test(out)||!/[0-9]/.test(out)) return makeCode();
+    return out;
+  }
+  var box=document.getElementById("code"), txt=document.getElementById("txt"), hint=document.getElementById("hint");
+  document.getElementById("gen").addEventListener("click",function(){
+    txt.textContent=makeCode();
+    hint.textContent="누르면 복사";
+    box.style.display="block";
+  });
+  box.addEventListener("click",function(){
+    try{
+      navigator.clipboard.writeText(txt.textContent).then(
+        function(){hint.textContent="복사됨"},
+        function(){hint.textContent="복사 실패"});
+    }catch(e){hint.textContent="복사 실패"}
+  });
+})();
+</script>
+</body>
+</html>
